@@ -21,7 +21,3 @@ The exporter checks the catalog against its snapshot and writes `stix-export/can
 
 - For report configuration and bundle validation, follow the [STIX 2.1 export guide](docs/stix-export.md).
 - For a client that polls a feed, follow the [TAXII 2.1 lab guide](docs/taxii-lab.md) to configure the local HTTPS endpoint, authentication, and collection. The service is a loopback-only lab prototype.
-
-### Refresh and review
-
-See the [release and review guide](docs/review-ioc-watchlist-release.md) for the refresh workflow, source tracking, and analyst approval process. GitHub Actions artifacts can reflect a newer upstream snapshot than the files on `main` while a review pull request is pending.

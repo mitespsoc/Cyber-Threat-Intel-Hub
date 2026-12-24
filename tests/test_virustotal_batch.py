@@ -115,6 +115,40 @@ class VTBatchTests(unittest.TestCase):
         self.assertNotIn("8.8.8.8",self.calls)
         self.assertEqual(second["newly_discovered_public_iocs"],0)
 
+    def test_manual_and_approved_only_iocs_do_not_enter_public_batch(self):
+        # A manual IOC can be a syntactically valid global value without
+        # having clearance for external queries. Keep it outside the catalog.
+        manual_only = "f" * 64
+        manual_dir = self.root / "manual-iocs"
+        manual_dir.mkdir()
+        manual = manual_dir / "manual_iocs.csv"
+        manual.write_text(f"indicator,indicator_type\n{manual_only},sha256\n")
+        approved = self.root / "approved_iocs.csv"
+        approved.write_text(f"indicator,indicator_type\n{manual_only},sha256\n")
+        before = (manual.read_bytes(), approved.read_bytes())
+        self.policy["auto_include_future_public_upstream_iocs"] = True
+        r = self.run_case(transport=lambda k,v,key:(self.calls.append(v) or (404,b"")))
+        self.assertIn("8.8.8.8", self.calls)  # public discovery still operates
+        self.assertNotIn(manual_only, self.calls)
+        self.assertNotIn(manual_only, json.dumps(r))
+        self.assertEqual((manual.read_bytes(), approved.read_bytes()), before)
+
+    def test_combined_catalog_user_agent_never_queries(self):
+        ua = "SyntheticAgent/1.0"
+        raw = (self.root / "agentic_ai_iocs.csv").read_bytes()
+        data = raw + f"{ua},user_agent,pending_review\n".encode()
+        (self.root / "agentic_ai_iocs.csv").write_bytes(data)
+        (self.root / "pending_review.csv").write_bytes(data)
+        (self.root / "catalog_status.json").write_text(json.dumps({
+            "catalog_git_blob_sha1": _blob_id(data), "source_git_blob_sha1": _blob_id(data),
+            "catalog_record_count": len(HASHES)+len(TYPED)+1,
+            "auto_promote": False, "status": "unverified_pending_review"}))
+        self.policy["auto_include_future_public_upstream_iocs"] = True
+        r = self.run_case(transport=lambda k,v,key:(self.calls.append(v) or (404,b"")))
+        self.assertNotIn(ua, self.calls)
+        self.assertNotIn(ua, json.dumps(r))
+        self.assertEqual(r["eligible_iocs"], len(HASHES)+1)
+
     def test_fresh_positive_cached_and_new_recheck_intervals(self):
         row={"last_attempt_at":NOW.isoformat(),"result":"ti_matched",
              "analysis_valid_until":(NOW+timedelta(days=90)).isoformat()}

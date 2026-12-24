@@ -24,14 +24,27 @@ def read(path):
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
+def optional_digest(path):
+    """An optional operator source must remain in its original state, including absence."""
+    return digest(path) if path.exists() else None
+
+
 def main():
     source = Path("data/agentic-ai/pending_review.csv")
     master = Path("data/agentic-ai/approved_iocs.csv")
+    manual = Path("data/manual-iocs/manual_iocs.csv")
     before = digest(master)
+    manual_before = optional_digest(manual)
     source_before = digest(source)
     fields, rows = read(source)
     require(fields == FIELDS and bool(rows), "invalid source")
-    require(read(master)[0] == FIELDS, "unexpected approved registry schema")
+    # The independently maintained operator registry may use its compact
+    # schema or the legacy full schema. No registry entries enter migration.
+    master_fields, master_rows = read(master)
+    require(master_fields in (FIELDS, ["indicator", "indicator_type", "framework", "source", "published_date"]),
+            "unexpected approved registry schema")
+    require(all(None not in row and all(v is not None for v in row.values()) for row in master_rows),
+            "malformed approved registry row")
     status = json.loads(Path("data/agentic-ai/catalog_status.json").read_text())
     raw = source.read_bytes()
     blob = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
@@ -64,8 +77,9 @@ def main():
         require(cache.get("fixture",c.indicator_id,now=t+4)==e,"cache reopen failed")
         require(cache.get("fixture",c.indicator_id,now=t+5) is None,"expired evidence returned")
         cache.close()
-        require(digest(master)==before and digest(source)==source_before,"input modified")
-        report.update(unique_indicator_ids=len(ids), repeated_identity_records=len(rows)-len(ids), input_rows=len(rows), schema_fields=len(header), stable_ids=True, cache_expiry=True, cache_reopen=True, master_unchanged=True, master_sha256=before, input_csv_sha256=source_before, input_git_blob_sha1=blob, source_kind="committed_review_snapshot")
+        require(digest(master)==before and digest(source)==source_before and optional_digest(manual)==manual_before,
+                "input modified")
+        report.update(unique_indicator_ids=len(ids), repeated_identity_records=len(rows)-len(ids), input_rows=len(rows), schema_fields=len(header), stable_ids=True, cache_expiry=True, cache_reopen=True, master_unchanged=True, manual_present=manual_before is not None, manual_unchanged=True, master_sha256=before, input_csv_sha256=source_before, input_git_blob_sha1=blob, source_kind="committed_review_snapshot")
         dest = Path("intelligence-integration-report")
         dest.mkdir()
         (dest/"report.json").write_text(json.dumps(report,indent=2)+"\n")

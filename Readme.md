@@ -4,8 +4,8 @@ Cyber Threat Intel Hub is a central repository for indicators of compromise (IOC
 
 ## IOC collections
 
-- [Agentic AI attacks](data/agentic-ai) — IP addresses, domains, URLs, file hashes, and behavioral context. [IP list](data/agentic-ai/README.md#download-the-ip-list) · [IOC catalog](data/agentic-ai/agentic_ai_iocs.csv) · [STIX 2.1 setup](data/agentic-ai/README.md#export-stix-21)
-- [NemesIIS attacks](data/NemesIIS) — indicators associated with CVE-2026-142748. [IOC catalog](data/NemesIIS/nemesiis_iocs.csv) · [Sources and review guidance](data/NemesIIS/README.md)
+- [Agentic AI attacks](data/agentic-ai) — IP addresses, domains, URLs, file hashes, and behavioral context. 
+- [NemesIIS attacks](data/NemesIIS) — indicators associated with CVE-2026-142748. 
 
 As new campaigns and trends are added, this section will link to their data, sources, and usage instructions.
 

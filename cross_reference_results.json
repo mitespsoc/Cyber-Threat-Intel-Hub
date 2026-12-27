@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "completed_at": "2026-12-26T21:54:01.710779+00:00",
+  "completed_at": "2026-12-27T05:50:06.240866+00:00",
   "catalog_git_blob_sha1": "2edc53307bbc39b31adc12f1b0726a8b2fad26ad",
   "catalog_rows": 689,
   "distinct_public_ips_reviewed": 286,
@@ -11,7 +11,7 @@
       "coverage": "top source IPs; limited sample of observed activity",
       "max_age_hours": 24,
       "claim": "reported_attack_source",
-      "retrieved_at": "2026-12-26T21:54:01.129489+00:00",
+      "retrieved_at": "2026-12-27T05:50:05.757911+00:00",
       "status": "success",
       "freshness": "current",
       "file_fresh_until": "2026-12-27T15:04:40+00:00",
@@ -26,14 +26,14 @@
       "coverage": "provider-reported attack activity within the last 48 hours and listed spam networks",
       "max_age_hours": 2,
       "claim": "reported_attack_or_spam_source",
-      "retrieved_at": "2026-12-26T21:54:01.129489+00:00",
+      "retrieved_at": "2026-12-27T05:50:05.757911+00:00",
       "status": "success",
       "freshness": "current",
-      "file_fresh_until": "2026-12-26T23:49:03+00:00",
-      "feed_ip_count": 26096,
+      "file_fresh_until": "2026-12-27T07:36:02+00:00",
+      "feed_ip_count": 25440,
       "match_count": 1,
-      "response_sha256": "d96c19e7346b1c06695aacd7ad90c50306adcc1b67a47bfffa55d713aabe91e5",
-      "last_modified": "Sat, 26 Dec 2026 21:49:03 GMT"
+      "response_sha256": "d285f9426b574f5b1ad8628cc60dff14edb78317c0e8005e8d8e4d5be7c92c0f",
+      "last_modified": "Sun, 27 Dec 2026 05:36:02 GMT"
     }
   },
   "matches": [
@@ -46,7 +46,7 @@
         "blocklist_de"
       ],
       "provider_file_fresh_until": {
-        "blocklist_de": "2026-12-26T23:49:03+00:00"
+        "blocklist_de": "2026-12-27T07:36:02+00:00"
       },
       "match_scope": "exact_ip",
       "disposition": "ti_matched",
